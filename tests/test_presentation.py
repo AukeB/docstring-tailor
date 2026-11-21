@@ -109,28 +109,3 @@ def test_fixed_font_size_fits_the_code_at_every_line_length(
 
         assert "<pre" in block
         assert font_size <= size_for_this_code + 1e-9
-
-
-# Testing the "sweep_length" function.
-
-
-@pytest.mark.parametrize(
-    ("tick", "expected_length"),
-    [
-        (0, 120),
-        (1, 119),
-        (90, 30),
-        (91, 31),
-        (180, 120),
-    ],
-)
-def test_sweep_length_goes_down_to_the_minimum_and_back(
-    notebook_defs: NotebookDefs,
-    tick: int,
-    expected_length: int,
-) -> None:
-    """Checks that the complex slide's auto-sweep runs from 120 down to 30 and back up."""
-    sweep_length = notebook_defs["sweep_length"]
-    length_range = notebook_defs["LENGTH_RANGES"]["complex"]
-
-    assert sweep_length(tick, length_range) == expected_length

@@ -42,7 +42,7 @@
       },
       {
         "type": "slide",
-        "speakerNotes": "Pick 0.2s in the Auto-sweep dropdown to start, and off to pause. It sweeps from 120 down to 30 and back.\nWhile it runs, walk through the list on the right: both list types, the Note, the >>> example and the code block.\nMention the Google Python Style Guide as the starting point for all parsing and rendering rules.\nThe rule: it may only change whitespace and line breaks, never meaning.",
+        "speakerNotes": "Drag the slider on the right slowly from 120 down to 30, pausing where a part is worth pointing at.\nWalk through the list on the right: both list types, the Note, the >>> example and the code block, which never reflows and crosses the red line at short lengths.\nMention the Google Python Style Guide as the starting point for all parsing and rendering rules.\nThe rule: it may only change whitespace and line breaks, never meaning.",
         "showCode": false
       },
       {

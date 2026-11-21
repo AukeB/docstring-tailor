@@ -11,7 +11,6 @@ app = marimo.App(
 def _():
     import difflib
     import html
-    import re
 
     import libcst as cst
     import marimo as mo
@@ -33,7 +32,6 @@ def _():
         highlight,
         html,
         mo,
-        re,
     )
 
 
@@ -109,7 +107,7 @@ def _(mo):
     # The font sizes are computed from this range, so a higher minimum gives larger fonts.
     LINE_LENGTH_MIN = 50
     LINE_LENGTH_MAX = 120
-    # The simple slide and the complex slide's auto-sweep go further down.
+    # The simple and complex slides go further down.
     SHORT_LINE_LENGTH_MIN = 30
 
     line_length = mo.ui.slider(
@@ -223,25 +221,11 @@ def _(
 
         return block
 
-    def sweep_length(tick: int, length_range: tuple[int, int]) -> int:
-        """Returns the line length for an auto-sweep tick, going from max to min and back."""
-        minimum, maximum = length_range
-        span = maximum - minimum
-        position = tick % (2 * span)
-
-        if position <= span:
-            length = maximum - position
-        else:
-            length = minimum + (position - span)
-
-        return length
-
     return (
         fit_font_size,
         fixed_font_size,
         format_source,
         render_code,
-        sweep_length,
         text_slide,
     )
 
@@ -297,37 +281,37 @@ def _(CODE_BOXES, font_sizes, format_source, line_length, mo, render_code, sourc
 
 
 @app.cell
-def _(mo):
-    # Starts switched off. Pick a speed in the dropdown to start, and "off" to pause.
-    sweep_ticker = mo.ui.refresh(options=["0.1s", "0.2s", "0.5s"], label="Auto-sweep")
-    return (sweep_ticker,)
+def _(LINE_LENGTH_MAX, SHORT_LINE_LENGTH_MIN, mo):
+    complex_line_length = mo.ui.slider(
+        start=SHORT_LINE_LENGTH_MIN,
+        stop=LINE_LENGTH_MAX,
+        value=88,
+        step=1,
+        label="Line length",
+        show_value=True,
+        full_width=True,
+    )
+    return (complex_line_length,)
 
 
 @app.cell
 def _(
     CODE_BOXES,
-    LENGTH_RANGES,
+    complex_line_length,
     font_sizes,
     format_source,
     mo,
-    re,
     render_code,
     sources,
-    sweep_length,
-    sweep_ticker,
 ):
-    # The ticker's value looks like "0.2s (37)": the number counts the ticks.
-    _match = re.search(r"\((\d+)\)$", sweep_ticker.value)
-    _tick = int(_match.group(1)) if _match else 0
-    _length = sweep_length(_tick, LENGTH_RANGES["complex"])
-
+    _length = complex_line_length.value
     _code = format_source(sources["complex"], _length)
     _block = render_code(_code, _length, font_sizes["complex"], CODE_BOXES["complex"][1])
 
     _panel = mo.vstack(
         [
             mo.md("### A complex Google docstring"),
-            mo.hstack([sweep_ticker, mo.md(f"**Line length: {_length}**")], justify="start", gap=1),
+            complex_line_length,
             mo.md("""
     **Kept intact while wrapping:**
 
